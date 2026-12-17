@@ -1,14 +1,13 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: فك الضغط وعرض الملفات
-        run: |
-          unzip -o dyar-studio.zip
-          find . -type f -not -path './.git/*'
+      - run: unzip -o dyar-studio-v2.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,7 +16,8 @@ jobs:
         with:
           gradle-version: '8.7'
       - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DYAR-STUDIO
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk DYAR-Studio.apk
+          gh release create v$GITHUB_RUN_NUMBER DYAR-Studio.apk --title "DYAR Studio $GITHUB_RUN_NUMBER" --notes ""
+        env:
+          GH_TOKEN: ${{ github.token }}
