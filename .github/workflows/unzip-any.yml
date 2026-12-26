@@ -1,0 +1,21 @@
+name: unzip-any
+on:
+  push:
+    paths: ['*.zip', '!dyar-studio*.zip', '!DRAG_files.zip']
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          shopt -s nullglob
+          for f in *.zip; do
+            case "$f" in dyar-studio*|DRAG_files.zip) continue;; esac
+            if unzip -o -j "$f" '*.glb'; then rm "$f"; fi
+          done
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || (git commit -m "unzip $GITHUB_RUN_NUMBER" && git push)
