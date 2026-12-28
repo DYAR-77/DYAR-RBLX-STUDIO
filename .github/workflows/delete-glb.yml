@@ -1,0 +1,15 @@
+name: delete-glb
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  del:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git rm -q -- '*.glb'
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git commit -m "delete glb"
+          git push
